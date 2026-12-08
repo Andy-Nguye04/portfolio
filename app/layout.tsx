@@ -1,47 +1,41 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { PlaylistProvider } from "@/context/PlaylistContext";
-import Sidebar from "@/components/layout/Sidebar";
-import TopBar from "@/components/layout/TopBar";
-import NowPlayingPanel from "@/components/layout/NowPlayingPanel";
-import MobileNav from "@/components/layout/MobileNav";
-import MiniPlayer from "@/components/layout/MiniPlayer";
-import PageWrapper from "@/components/layout/PageWrapper";
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["300", "400", "500", "600", "700"],
+// Self-hosted (OFL-licensed Google Fonts) so builds never depend on a font fetch.
+const display = localFont({
+  src: "./fonts/BricolageGrotesque.woff2",
+  variable: "--font-display",
+  weight: "400 800",
+  display: "swap",
+});
+
+const mono = localFont({
+  src: [
+    { path: "./fonts/DMMono-400.woff2", weight: "400" },
+    { path: "./fonts/DMMono-500.woff2", weight: "500" },
+  ],
+  variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Andy Nguyen — Product Manager Portfolio",
+  metadataBase: new URL("https://andynguyen.digital"),
+  title: "Andy Nguyen · Product, data & noj cafe",
   description:
-    "Andy Nguyen is a product manager and UCSD student. Explore his projects, experience, and skills.",
+    "Andy Nguyen builds products with data and AI, and co-founded noj cafe. Pull up a stool and explore his projects, experience and what he's brewing now.",
+  openGraph: {
+    title: "Andy Nguyen · Product, data & noj cafe",
+    description: "Pull up a stool: projects, experience and what Andy is brewing now.",
+    url: "https://andynguyen.digital",
+    type: "website",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${dmSans.variable} bg-spotify-black`}>
-      <body className="bg-spotify-black text-white font-[family-name:var(--font-dm-sans)] antialiased">
-        <PlaylistProvider>
-          <Sidebar />
-          <TopBar />
-          <NowPlayingPanel />
-          <MobileNav />
-          <MiniPlayer />
-
-          {/* Main scrollable area — responsive margins */}
-          <div className="ml-0 md:ml-[72px] mr-0 md:mr-[320px] pt-16 pb-[112px] md:pb-0 min-h-screen">
-            <PageWrapper>{children}</PageWrapper>
-          </div>
-        </PlaylistProvider>
-      </body>
+    <html lang="en" className={`${display.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
