@@ -34,12 +34,14 @@ export default function Home() {
       <main id="main">
         <div className="wrap" id="top">
           <section className="hero" aria-label="Intro">
+            <Image className="hero-photo" src={profile.headshot} alt="Andy Nguyen" width={168} height={168} priority />
             <div>
-              <p className="eyebrow">Andy&apos;s · open daily</p>
-              <h1>{profile.name}</h1>
+              <p className="eyebrow">
+                {profile.name} · {profile.location}
+              </p>
+              <h1>{profile.greeting}</h1>
               <p className="sub">{profile.tagline}</p>
             </div>
-            <Image className="hero-photo" src={profile.headshot} alt="Andy Nguyen" width={96} height={96} priority />
           </section>
 
           <CafeScene />
@@ -88,33 +90,31 @@ export default function Home() {
               <h2>Projects</h2>
               <p>Things I&apos;ve built, from a pop-up cafe to AI products.</p>
             </div>
-            <div className="grid">
+            <div className="menuboard">
               {projects.map((p) => (
-                <article className="card" key={p.name}>
-                  <div className="thumb">
-                    <Image src={p.image} alt="" fill sizes="(max-width: 720px) 100vw, 400px" />
-                  </div>
-                  <div className="body">
-                    <p className="eyebrow">
-                      {p.kind} · {p.year}
-                    </p>
+                <article className="item" key={p.name}>
+                  <div className="item-head">
                     <h3>{p.name}</h3>
-                    <p>{p.blurb}</p>
-                    <div className="chips">
-                      {p.tags.map((t) => (
-                        <span className="chip" key={t}>{t}</span>
+                    <span className="dots" aria-hidden="true" />
+                    <span className="item-meta">
+                      {p.kind} · {p.year}
+                    </span>
+                  </div>
+                  <p>{p.blurb}</p>
+                  <div className="chips">
+                    {p.tags.map((t) => (
+                      <span className="chip" key={t}>{t}</span>
+                    ))}
+                  </div>
+                  {p.links.length > 0 && (
+                    <div className="links">
+                      {p.links.map((l, i) => (
+                        <a key={l.href} className={i === 0 ? "btn" : "btn ghost"} href={l.href} target="_blank" rel="noreferrer">
+                          {l.label}
+                        </a>
                       ))}
                     </div>
-                    {p.links.length > 0 && (
-                      <div className="links">
-                        {p.links.map((l, i) => (
-                          <a key={l.href} className={i === 0 ? "btn" : "btn ghost"} href={l.href} target="_blank" rel="noreferrer">
-                            {l.label}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </article>
               ))}
             </div>

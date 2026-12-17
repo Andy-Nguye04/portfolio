@@ -9,11 +9,12 @@ type Bag = {
   body: string;
   top: string;
   matcha?: boolean;
+  rim?: string;
 };
 
 const bags: Bag[] = [
   { href: "#projects", short: "PROJECTS", tag: "House blend · Projects", left: "30%", body: "#C79A6B", top: "#A97C50" },
-  { href: "#experience", short: "EXPERIENCE", tag: "Dark roast · Experience", left: "42%", body: "#3A2A22", top: "#1E1713" },
+  { href: "#experience", short: "EXPERIENCE", tag: "Dark roast · Experience", left: "42%", body: "#3A2A22", top: "#1E1713", rim: "#8A6E5A" },
   { href: "#about", short: "ABOUT", tag: "Single origin · About", left: "54%", body: "#D9C6A4", top: "#BFA77E" },
   { href: "#skills", short: "SKILLS", tag: "Ceremonial matcha · Skills", left: "66%", body: "#7E9B5A", top: "#627D44", matcha: true },
 ];
@@ -21,8 +22,8 @@ const bags: Bag[] = [
 function BagArt({ bag }: { bag: Bag }) {
   return (
     <svg viewBox="0 0 100 140" aria-hidden="true">
-      <path d="M14 22 L86 22 L90 134 Q90 140 84 140 L16 140 Q10 140 10 134 Z" fill={bag.body} />
-      <path d="M18 4 L82 4 L86 24 L14 24 Z" fill={bag.top} />
+      <path d="M14 22 L86 22 L90 134 Q90 140 84 140 L16 140 Q10 140 10 134 Z" fill={bag.body} stroke={bag.rim} strokeWidth={bag.rim ? 2 : 0} />
+      <path d="M18 4 L82 4 L86 24 L14 24 Z" fill={bag.top} stroke={bag.rim} strokeWidth={bag.rim ? 2 : 0} />
       <path d="M18 4 l8 5 l8 -5 l8 5 l8 -5 l8 5 l8 -5 l8 5 l8 -5" stroke={bag.body} strokeWidth="2" fill="none" />
       <rect x="22" y="48" width="56" height="66" rx="5" fill="#F6EEDF" />
       {bag.matcha ? (
