@@ -2,7 +2,8 @@
 
 export const profile = {
   name: "Andy Nguyen",
-  tagline: "Product & data · AI automation · Co-founder of noj cafe",
+  greeting: "Hi, I'm Andy.",
+  tagline: "I run noj cafe, a specialty matcha cafe pop-up by day and build AI products by night.",
   location: "Orange County, CA",
   email: "andynguyen.prof04@gmail.com",
   github: "https://github.com/Andy-Nguye04",
@@ -77,9 +78,9 @@ export const projects: Project[] = [
     kind: "Internship",
     year: 2025,
     blurb:
-      "Manual repossession operations were costing the bank about $6M a year. I built an LLM that uses Carfax and real-world data to predict which cars to repossess, saving the bank about $4M.",
+      "Led a team of 6 to ship an ML pricing tool (valuation R² 0.45 → 0.82) and redesigned the repossession KPIs with Carfax, cutting processing costs 20% and raising recovery revenue 25%.",
     image: "/images/wf-project.jpg",
-    tags: ["Python", "LLM", "Carfax data"],
+    tags: ["Python", "ML", "Carfax data"],
     links: [],
   },
   {
@@ -119,7 +120,7 @@ export const roles: Role[] = [
   {
     org: "noj cafe",
     title: "Co-Founder, Product & Operations",
-    dates: "Mar 2026 – Present",
+    dates: "Apr 2026 – Present",
     logo: "/logos/no-j.png",
     points: [
       "Launched 20 pop-ups serving 1,000+ customers and reached profitability within 4 months.",
