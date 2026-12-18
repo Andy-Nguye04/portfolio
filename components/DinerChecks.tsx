@@ -108,10 +108,10 @@ export default function DinerChecks() {
   // Where the pad ends up once the current flip lands.
   const target = useRef<View>(view);
 
-  // Preview the noj color scheme with ?theme=noj
+  // noj colors are the default; ?theme=classic previews the earlier green and slate colors
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("theme");
-    if (t === "noj") document.documentElement.dataset.theme = "noj";
+    if (t === "classic") document.documentElement.dataset.theme = "classic";
   }, []);
 
   // Liquid glass: the specular highlight follows the pointer across glass panels
@@ -174,9 +174,24 @@ export default function DinerChecks() {
 
   const open = (k: string) => {
     setModalKey(k);
-    dialog.current?.showModal();
+    const d = dialog.current;
+    if (!d) return;
+    // The popup starts below the screen, so opening it must not scroll the page to reach it.
+    const { scrollX: x, scrollY: y } = window;
+    d.showModal();
+    window.scrollTo(x, y);
   };
-  const close = () => dialog.current?.close();
+  // Popups float up from the bottom of the screen and sink back down when closed.
+  const close = () => {
+    const d = dialog.current;
+    if (!d?.open || d.classList.contains("closing")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return d.close();
+    d.classList.add("closing");
+    window.setTimeout(() => {
+      d.classList.remove("closing");
+      d.close();
+    }, 320);
+  };
   const modal = modalKey ? modals[modalKey] : null;
 
   return (
@@ -326,6 +341,10 @@ export default function DinerChecks() {
         aria-labelledby="modal-title"
         onClick={(e) => {
           if (e.target === dialog.current) close();
+        }}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
         }}
       >
         {modal && (
