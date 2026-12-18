@@ -4,14 +4,16 @@ import "./diner.css";
 
 // Self-hosted (OFL-licensed Google Fonts) so builds never depend on a font fetch.
 const head = localFont({
-  src: "./fonts/ShantellSans.woff2",
+  src: "./fonts/Gaegu-700.woff2",
   variable: "--font-head",
-  weight: "600 800",
+  weight: "700",
   display: "swap",
+  // Gaegu draws small for its size; scale it so headings keep their layout.
+  declarations: [{ prop: "size-adjust", value: "132%" }],
 });
 
 const serif = localFont({
-  src: "./fonts/SourceSerif4.woff2",
+  src: "./fonts/Lora.woff2",
   variable: "--font-body",
   weight: "400 600",
   display: "swap",

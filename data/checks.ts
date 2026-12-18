@@ -7,13 +7,14 @@ export type CheckPage = {
   subheading: string;
   lines: string[];
   tag: string;
+  rows?: { label: string; text: string }[];
   links?: { label: string; href: string }[];
 };
 
 export type CheckSection = {
   key: string;
   label: string;
-  icon?: "resume" | "cafe" | "store" | "mail";
+  icon?: "resume" | "cafe" | "store" | "mail" | "spark";
   col: string; // short code in the middle column of the guest check
   orderCode: string;
   footerNote: string;
@@ -132,15 +133,19 @@ export const sections: CheckSection[] = [
   {
     key: "skills",
     label: "SKILLS",
+    icon: "spark",
     col: "SQL",
     orderCode: "#06",
-    footerNote: `Flip for all ${skills.length} skill sets`,
-    pages: skills.map((g, i) => ({
-      heading: `SKILLS ${i + 1} / ${skills.length}`,
-      subheading: g.group,
-      lines: [g.items.join(" • ")],
-      tag: g.group,
-    })),
+    footerNote: "Kitchen Copy • Single Page",
+    pages: [
+      {
+        heading: "SKILLS",
+        subheading: "",
+        lines: [],
+        rows: skills.map((g) => ({ label: g.group, text: g.items.join(" • ") })),
+        tag: "Full menu",
+      },
+    ],
   },
   {
     key: "contact",

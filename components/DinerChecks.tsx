@@ -9,6 +9,7 @@ const paths: Record<string, string> = {
   cafe: "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M16 10h2a2.5 2.5 0 0 1 0 5h-2 M8 3v3 M12 3v3",
   store: "M4 10v10h16V10 M3 6l2-3h14l2 3v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M10 20v-5h4v5",
   mail: "M3 6h18v12H3z M3 7l9 6 9-6",
+  spark: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z",
   left: "M15 5l-7 7 7 7",
   book: "M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z",
   close: "M6 6l12 12 M18 6L6 18",
@@ -71,12 +72,18 @@ function Sheet({ section, page, className = "" }: { section: CheckSection; page:
           <h3>{current.heading}</h3>
           <span className="glass-pill kc-tag">{current.tag}</span>
         </div>
-        <p className="kc-sub">{current.subheading}</p>
+        {current.subheading && <p className="kc-sub">{current.subheading}</p>}
         <div>
           {current.lines.map((l) => (
             <p className="kc-line" key={l}>
               {l}
             </p>
+          ))}
+          {current.rows?.map((r) => (
+            <div className="kc-row" key={r.label}>
+              <span className="kc-row-label">{r.label}</span>
+              <p>{r.text}</p>
+            </div>
           ))}
         </div>
         <Links links={current.links} />
