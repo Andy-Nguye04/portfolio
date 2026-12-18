@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { modals, navItems, sections, type CheckPage, type CheckSection } from "@/data/checks";
 import { profile } from "@/data/content";
 
@@ -108,6 +108,21 @@ export default function DinerChecks() {
   // Where the pad ends up once the current flip lands.
   const target = useRef<View>(view);
 
+  // Preview the noj color scheme with ?theme=noj
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("theme");
+    if (t === "noj") document.documentElement.dataset.theme = "noj";
+  }, []);
+
+  // Liquid glass: the specular highlight follows the pointer across glass panels
+  const shine = (e: RPointerEvent) => {
+    const g = (e.target as HTMLElement).closest<HTMLElement>(".lg-glass");
+    if (!g) return;
+    const r = g.getBoundingClientRect();
+    g.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    g.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
   useEffect(() => {
     const d = new Date();
     setToday(`${d.getMonth() + 1}/${d.getDate()}`);
@@ -165,11 +180,14 @@ export default function DinerChecks() {
   const modal = modalKey ? modals[modalKey] : null;
 
   return (
-    <div className="stage">
+    <div className="stage" onPointerMove={shine}>
       <div className="orbs" aria-hidden="true">
         <span className="orb a" />
         <span className="orb b" />
         <span className="orb c" />
+        <span className="orb d" />
+        <span className="orb e" />
+        <span className="orb f" />
       </div>
 
       <header className="topnav">
@@ -177,7 +195,7 @@ export default function DinerChecks() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logos/noj-doodle.svg" alt="" width={120} height={99} />
         </button>
-        <nav aria-label="Primary sections" className="glass-surface navbar">
+        <nav aria-label="Primary sections" className="glass-surface lg-glass navbar">
           {navItems.map(([k, label], i) => (
             <span key={k} className="nav-item">
               {i > 0 && <span className="sep" aria-hidden="true">|</span>}
@@ -194,7 +212,7 @@ export default function DinerChecks() {
 
       <main className="workspace">
         <section aria-label="Guest check menu" className="guest-col">
-          <div className="guest-check">
+          <div className="guest-check lg-glass">
             <div className="gc-head">
               <div className="row-between">
                 <h2 className="gc-title">GUEST CHECK</h2>
@@ -261,7 +279,7 @@ export default function DinerChecks() {
         </section>
 
         <section aria-label="Welcome and kitchen check" className="kitchen-col">
-          <div className="glass-surface welcome float-slow">
+          <div className="glass-surface lg-glass welcome float-slow">
             <h1>WELCOME TO ANDY&apos;S CAFE PORTFOLIO</h1>
             <p>
               {profile.name.toUpperCase()} | {profile.location.toUpperCase()} | PRODUCT, DATA &amp; AI AUTOMATION
@@ -271,7 +289,7 @@ export default function DinerChecks() {
           <div className="pad" ref={kitchen}>
             <div className="pad-curl" aria-hidden="true" />
             <div className="sheet-stack" id="kitchen-check" role="tabpanel" aria-live="polite">
-              <Sheet section={find(view.key)} page={view.page} className={leaf ? "under" : ""} />
+              <Sheet section={find(view.key)} page={view.page} className={leaf ? "lg-glass under" : "lg-glass"} />
               {leaf && (
                 <div key={leaf.id} className={`leaf-wrap ${leaf.dir}`} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && landed()}>
                   <div className={`leaf ${leaf.dir}`}>
