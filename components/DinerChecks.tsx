@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { modals, navItems, sections, type CheckPage } from "@/data/checks";
+import { profile } from "@/data/content";
+
+const paths: Record<string, string> = {
+  resume: "M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6",
+  cafe: "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M16 10h2a2.5 2.5 0 0 1 0 5h-2 M8 3v3 M12 3v3",
+  store: "M4 10v10h16V10 M3 6l2-3h14l2 3v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M10 20v-5h4v5",
+  mail: "M3 6h18v12H3z M3 7l9 6 9-6",
+  left: "M15 5l-7 7 7 7",
+  book: "M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z",
+  close: "M6 6l12 12 M18 6L6 18",
+};
+
+function Icon({ name }: { name: string }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+function Links({ links }: { links?: CheckPage["links"] }) {
+  if (!links?.length) return null;
+  return (
+    <div className="kc-links">
+      {links.map((l) => (
+        <a key={l.href + l.label} className="glass-pill link-pill" href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+          {l.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export default function DinerChecks() {
+  const [key, setKey] = useState("about");
+  const [page, setPage] = useState(0);
+  const [flip, setFlip] = useState(0);
+  const [modalKey, setModalKey] = useState<string | null>(null);
+  const [today, setToday] = useState("TODAY");
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const d = new Date();
+    setToday(`${d.getMonth() + 1}/${d.getDate()}`);
+  }, []);
+
+  const section = sections.find((s) => s.key === key) ?? sections[0];
+  const total = section.pages.length;
+  const current = section.pages[Math.min(page, total - 1)];
+
+  const kitchen = useRef<HTMLDivElement>(null);
+  const choose = (k: string) => {
+    setKey(k);
+    setPage(0);
+    setFlip((f) => f + 1);
+    // On one-column screens the check sits below the menu: bring it into view.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      kitchen.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  };
+  const turn = (dir: number) => {
+    setPage((p) => (p + dir + total) % total);
+    setFlip((f) => f + 1);
+  };
+
+  const open = (k: string) => {
+    setModalKey(k);
+    dialog.current?.showModal();
+  };
+  const close = () => dialog.current?.close();
+  const modal = modalKey ? modals[modalKey] : null;
+
+  return (
+    <div className="stage">
+      <div className="orbs" aria-hidden="true">
+        <span className="orb a" />
+        <span className="orb b" />
+        <span className="orb c" />
+      </div>
+
+      <header className="topnav">
+        <nav aria-label="Primary sections" className="glass-surface navbar">
+          {navItems.map(([k, label], i) => (
+            <span key={k} className="nav-item">
+              {i > 0 && <span className="sep" aria-hidden="true">|</span>}
+              <button type="button" className="nav-btn" onClick={() => open(k)}>
+                {label}
+              </button>
+            </span>
+          ))}
+          <button type="button" className="btn-primary" onClick={() => open("say-hi")}>
+            SAY HI
+          </button>
+        </nav>
+      </header>
+
+      <main className="workspace">
+        <section aria-label="Guest check menu" className="guest-col">
+          <div className="guest-check">
+            <div className="gc-head">
+              <div className="row-between">
+                <h2 className="gc-title">GUEST CHECK</h2>
+                <span className="red-no">082205</span>
+              </div>
+              <div className="meta-grid green">
+                {[
+                  ["Date", today],
+                  ["Table", "BAR 1"],
+                  ["Guests", "YOU"],
+                  ["Server", "ANDY"],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <span className="meta-k">{k}</span>
+                    <span className="meta-v">{v}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="course-strip">APPT • SOUP/SAL • ENTREE • VEG • DESSERT • BEV</div>
+            </div>
+
+            <div role="tablist" aria-label="Portfolio sections" className="gc-lines">
+              {sections.map((s, i) => {
+                const active = s.key === key;
+                return (
+                  <div className="gc-line" key={s.key}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls="kitchen-check"
+                      className={active ? "glass-pill-active gc-btn" : "glass-pill gc-btn"}
+                      onClick={() => choose(s.key)}
+                    >
+                      <span>{s.label}</span>
+                      {s.icon ? <Icon name={s.icon} /> : <span className="pgs">{s.pages.length} pgs</span>}
+                    </button>
+                    <span className="gc-col">{s.col}</span>
+                    <span className="gc-no">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="gc-foot">
+              <div className="total">
+                <span className="meta-k">Tax: 0%</span>
+                <span className="total-v">Total: 100% Crafted</span>
+              </div>
+              <div className="receipt">
+                <span className="meta-k">Guest Receipt • Thank You!</span>
+                <span className="red-no">082205</span>
+              </div>
+            </div>
+
+            <div className="click-any" aria-hidden="true">
+              <span className="glass-pill">CLICK ANY!</span>
+              <svg width="210" height="52" viewBox="0 0 210 52" fill="none">
+                <path d="M192 6C150 38 78 44 10 22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 4" />
+                <path d="M18 15L8 21L14 31" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Welcome and kitchen check" className="kitchen-col">
+          <div className="glass-surface welcome float-slow">
+            <h1>WELCOME TO ANDY&apos;S CAFE PORTFOLIO</h1>
+            <p>
+              {profile.name.toUpperCase()} | {profile.location.toUpperCase()} | PRODUCT, DATA &amp; AI AUTOMATION
+            </p>
+          </div>
+
+          <div className="pad" ref={kitchen}>
+            <div className="pad-curl" aria-hidden="true" />
+            <article id="kitchen-check" role="tabpanel" aria-live="polite" key={flip} className={flip ? "kitchen-check flip" : "kitchen-check"}>
+              <header className="kc-head">
+                <div className="row-between">
+                  <h2 className="kc-title">KITCHEN CHECK</h2>
+                  <span className="red-no">110701</span>
+                </div>
+                <div className="meta-grid blue">
+                  {[
+                    ["Order", section.orderCode],
+                    ["Prep", "HOT"],
+                    ["Copy", "ANDY"],
+                    ["Page", `${page + 1}/${total}`],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <span className="meta-k">{k}</span>
+                      <span className={k === "Page" ? "meta-v blue-ink" : "meta-v"}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </header>
+
+              <div className="kc-body">
+                <div className="row-between kc-heading">
+                  <h3>{current.heading}</h3>
+                  <span className="glass-pill kc-tag">{current.tag}</span>
+                </div>
+                <p className="kc-sub">{current.subheading}</p>
+                <div>
+                  {current.lines.map((l) => (
+                    <p className="kc-line" key={l}>
+                      {l}
+                    </p>
+                  ))}
+                </div>
+                <Links links={current.links} />
+              </div>
+
+              <footer className="kc-foot">
+                <span className="meta-k">Kitchen Copy • Andy Nguyen</span>
+                <span className="red-no">110701</span>
+              </footer>
+              <span className="corner" aria-hidden="true" />
+            </article>
+          </div>
+
+          <div className="flip-row">
+            <span className="flip-note">{total > 1 ? section.footerNote : "Kitchen Copy • Single Page"}</span>
+            {total > 1 && (
+              <div className="flip-btns">
+                <button type="button" className="glass-pill round" aria-label="Previous check page" onClick={() => turn(-1)}>
+                  <Icon name="left" />
+                </button>
+                <button type="button" className="glass-pill flip-next" onClick={() => turn(1)}>
+                  <span>
+                    Flip {page + 1}/{total}
+                  </span>
+                  <Icon name="book" />
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <dialog
+        ref={dialog}
+        className="glass-modal"
+        aria-labelledby="modal-title"
+        onClick={(e) => {
+          if (e.target === dialog.current) close();
+        }}
+      >
+        {modal && (
+          <>
+            <header className="modal-head">
+              <div>
+                <h2 id="modal-title">{modal.title}</h2>
+                <p>{modal.desc}</p>
+              </div>
+              <button type="button" className="glass-pill round lg" aria-label="Close" onClick={close}>
+                <Icon name="close" />
+              </button>
+            </header>
+            <div className="modal-body">
+              {modal.cards.map((c) => (
+                <article className="glass-surface modal-card" key={c.title}>
+                  <span className="badge">{c.badge}</span>
+                  <h3>{c.title}</h3>
+                  <p>{c.body}</p>
+                  <Links links={c.links} />
+                </article>
+              ))}
+            </div>
+            <footer className="modal-foot">
+              <button type="button" className="btn-primary" onClick={close}>
+                Back to Counter
+              </button>
+            </footer>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}

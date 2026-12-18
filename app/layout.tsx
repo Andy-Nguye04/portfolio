@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "./globals.css";
+import "./diner.css";
 
 // Self-hosted (OFL-licensed Google Fonts) so builds never depend on a font fetch.
-const display = localFont({
-  src: "./fonts/BricolageGrotesque.woff2",
-  variable: "--font-display",
-  weight: "400 800",
+const head = localFont({
+  src: "./fonts/ShantellSans.woff2",
+  variable: "--font-head",
+  weight: "600 800",
   display: "swap",
 });
 
-const mono = localFont({
-  src: [
-    { path: "./fonts/DMMono-400.woff2", weight: "400" },
-    { path: "./fonts/DMMono-500.woff2", weight: "500" },
-  ],
-  variable: "--font-mono",
+const hand = localFont({
+  src: "./fonts/PatrickHand.woff2",
+  variable: "--font-hand",
+  weight: "400",
+  display: "swap",
+});
+
+const code = localFont({
+  src: "./fonts/SourceCodePro-600.woff2",
+  variable: "--font-code",
+  weight: "600",
   display: "swap",
 });
 
@@ -34,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
+    <html lang="en" className={`${head.variable} ${hand.variable} ${code.variable}`}>
       <body>{children}</body>
     </html>
   );
