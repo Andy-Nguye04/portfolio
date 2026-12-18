@@ -10,10 +10,10 @@ const head = localFont({
   display: "swap",
 });
 
-const hand = localFont({
-  src: "./fonts/PatrickHand.woff2",
-  variable: "--font-hand",
-  weight: "400",
+const serif = localFont({
+  src: "./fonts/SourceSerif4.woff2",
+  variable: "--font-body",
+  weight: "400 600",
   display: "swap",
 });
 
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${head.variable} ${hand.variable} ${code.variable}`}>
+    <html lang="en" className={`${head.variable} ${serif.variable} ${code.variable}`}>
       <body>{children}</body>
     </html>
   );

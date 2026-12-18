@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { modals, navItems, sections, type CheckPage } from "@/data/checks";
+import { modals, navItems, sections, type CheckPage, type CheckSection } from "@/data/checks";
 import { profile } from "@/data/content";
 
 const paths: Record<string, string> = {
@@ -35,28 +35,110 @@ function Links({ links }: { links?: CheckPage["links"] }) {
   );
 }
 
+type View = { key: string; page: number };
+type Leaf = View & { dir: "up" | "down"; id: number };
+
+const find = (k: string) => sections.find((s) => s.key === k) ?? sections[0];
+
+// One kitchen-check sheet. The pad stacks these; the top one flips like paper.
+function Sheet({ section, page, className = "" }: { section: CheckSection; page: number; className?: string }) {
+  const total = section.pages.length;
+  const current = section.pages[Math.min(page, total - 1)];
+  return (
+    <article className={`kitchen-check ${className}`}>
+      <header className="kc-head">
+        <div className="row-between">
+          <h2 className="kc-title">KITCHEN CHECK</h2>
+          <span className="red-no">110701</span>
+        </div>
+        <div className="meta-grid blue">
+          {[
+            ["Order", section.orderCode],
+            ["Prep", "HOT"],
+            ["Copy", "ANDY"],
+            ["Page", `${Math.min(page, total - 1) + 1}/${total}`],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <span className="meta-k">{k}</span>
+              <span className={k === "Page" ? "meta-v blue-ink" : "meta-v"}>{v}</span>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      <div className="kc-body">
+        <div className="row-between kc-heading">
+          <h3>{current.heading}</h3>
+          <span className="glass-pill kc-tag">{current.tag}</span>
+        </div>
+        <p className="kc-sub">{current.subheading}</p>
+        <div>
+          {current.lines.map((l) => (
+            <p className="kc-line" key={l}>
+              {l}
+            </p>
+          ))}
+        </div>
+        <Links links={current.links} />
+      </div>
+
+      <footer className="kc-foot">
+        <span className="meta-k">Kitchen Copy • Andy Nguyen</span>
+        <span className="red-no">110701</span>
+      </footer>
+      <span className="corner" aria-hidden="true" />
+    </article>
+  );
+}
+
 export default function DinerChecks() {
-  const [key, setKey] = useState("about");
-  const [page, setPage] = useState(0);
-  const [flip, setFlip] = useState(0);
+  const [view, setView] = useState<View>({ key: "about", page: 0 });
+  const [leaf, setLeaf] = useState<Leaf | null>(null);
   const [modalKey, setModalKey] = useState<string | null>(null);
   const [today, setToday] = useState("TODAY");
   const dialog = useRef<HTMLDialogElement>(null);
+  const kitchen = useRef<HTMLDivElement>(null);
+  // Where the pad ends up once the current flip lands.
+  const target = useRef<View>(view);
 
   useEffect(() => {
     const d = new Date();
     setToday(`${d.getMonth() + 1}/${d.getDate()}`);
   }, []);
 
-  const section = sections.find((s) => s.key === key) ?? sections[0];
+  // While the selected tab or page badge should already show the new choice, the sheet
+  // underneath may still be the old one until a backward flip lands.
+  const shown = target.current;
+  const section = find(shown.key);
   const total = section.pages.length;
-  const current = section.pages[Math.min(page, total - 1)];
 
-  const kitchen = useRef<HTMLDivElement>(null);
+  const go = (next: View, dir: "up" | "down") => {
+    const from = target.current;
+    target.current = next;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setLeaf(null);
+      setView(next);
+      return;
+    }
+    const id = Date.now();
+    if (dir === "up") {
+      // The old sheet lifts off the pad and flips over the top; the new one is underneath.
+      setView(next);
+      setLeaf({ ...from, dir, id });
+    } else {
+      // The new sheet flips back down from over the top and lands on the old one.
+      setView(from);
+      setLeaf({ ...next, dir, id });
+    }
+  };
+  const landed = () => {
+    setView(target.current);
+    setLeaf(null);
+  };
+
   const choose = (k: string) => {
-    setKey(k);
-    setPage(0);
-    setFlip((f) => f + 1);
+    if (k !== target.current.key) go({ key: k, page: 0 }, "up");
     // On one-column screens the check sits below the menu: bring it into view.
     if (window.matchMedia("(max-width: 1023px)").matches) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,8 +146,8 @@ export default function DinerChecks() {
     }
   };
   const turn = (dir: number) => {
-    setPage((p) => (p + dir + total) % total);
-    setFlip((f) => f + 1);
+    const p = (target.current.page + dir + total) % total;
+    go({ key: target.current.key, page: p }, dir > 0 ? "up" : "down");
   };
 
   const open = (k: string) => {
@@ -84,6 +166,10 @@ export default function DinerChecks() {
       </div>
 
       <header className="topnav">
+        <button type="button" className="logo-btn float-slow" aria-label="noj cafe" onClick={() => choose("noj-cafe")}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/noj-doodle.svg" alt="" width={120} height={99} />
+        </button>
         <nav aria-label="Primary sections" className="glass-surface navbar">
           {navItems.map(([k, label], i) => (
             <span key={k} className="nav-item">
@@ -125,7 +211,7 @@ export default function DinerChecks() {
 
             <div role="tablist" aria-label="Portfolio sections" className="gc-lines">
               {sections.map((s, i) => {
-                const active = s.key === key;
+                const active = s.key === shown.key;
                 return (
                   <div className="gc-line" key={s.key}>
                     <button
@@ -177,49 +263,17 @@ export default function DinerChecks() {
 
           <div className="pad" ref={kitchen}>
             <div className="pad-curl" aria-hidden="true" />
-            <article id="kitchen-check" role="tabpanel" aria-live="polite" key={flip} className={flip ? "kitchen-check flip" : "kitchen-check"}>
-              <header className="kc-head">
-                <div className="row-between">
-                  <h2 className="kc-title">KITCHEN CHECK</h2>
-                  <span className="red-no">110701</span>
+            <div className="sheet-stack" id="kitchen-check" role="tabpanel" aria-live="polite">
+              <Sheet section={find(view.key)} page={view.page} className={leaf ? "under" : ""} />
+              {leaf && (
+                <div key={leaf.id} className={`leaf-wrap ${leaf.dir}`} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && landed()}>
+                  <div className={`leaf ${leaf.dir}`}>
+                    <Sheet section={find(leaf.key)} page={leaf.page} className="face front" />
+                    <div className="face back" />
+                  </div>
                 </div>
-                <div className="meta-grid blue">
-                  {[
-                    ["Order", section.orderCode],
-                    ["Prep", "HOT"],
-                    ["Copy", "ANDY"],
-                    ["Page", `${page + 1}/${total}`],
-                  ].map(([k, v]) => (
-                    <div key={k}>
-                      <span className="meta-k">{k}</span>
-                      <span className={k === "Page" ? "meta-v blue-ink" : "meta-v"}>{v}</span>
-                    </div>
-                  ))}
-                </div>
-              </header>
-
-              <div className="kc-body">
-                <div className="row-between kc-heading">
-                  <h3>{current.heading}</h3>
-                  <span className="glass-pill kc-tag">{current.tag}</span>
-                </div>
-                <p className="kc-sub">{current.subheading}</p>
-                <div>
-                  {current.lines.map((l) => (
-                    <p className="kc-line" key={l}>
-                      {l}
-                    </p>
-                  ))}
-                </div>
-                <Links links={current.links} />
-              </div>
-
-              <footer className="kc-foot">
-                <span className="meta-k">Kitchen Copy • Andy Nguyen</span>
-                <span className="red-no">110701</span>
-              </footer>
-              <span className="corner" aria-hidden="true" />
-            </article>
+              )}
+            </div>
           </div>
 
           <div className="flip-row">
@@ -231,7 +285,7 @@ export default function DinerChecks() {
                 </button>
                 <button type="button" className="glass-pill flip-next" onClick={() => turn(1)}>
                   <span>
-                    Flip {page + 1}/{total}
+                    Flip {shown.page + 1}/{total}
                   </span>
                   <Icon name="book" />
                 </button>
