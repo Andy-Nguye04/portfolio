@@ -1,18 +1,6 @@
-import ProfileHero from "@/components/profile/ProfileHero";
-import TopArtists from "@/components/sections/TopArtists";
-import TopTracks from "@/components/sections/TopTracks";
-import Playlists from "@/components/sections/Playlists";
+import { redirect } from "next/navigation";
 
+// The site itself is the static page in public/index.html, served at "/" by a rewrite in next.config.mjs.
 export default function Home() {
-  return (
-    <main className="flex flex-col">
-      <ProfileHero />
-
-      <div className="px-10 py-10 flex flex-col gap-12">
-        <TopArtists />
-        <Playlists />
-        <TopTracks />
-      </div>
-    </main>
-  );
+  redirect("/index.html");
 }
