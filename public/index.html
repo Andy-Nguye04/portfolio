@@ -64,6 +64,26 @@ dialog ul{list-style:none;margin:26px 0 0;padding:0}dialog li{display:grid;grid-
 #lb img{max-width:calc(100vw - 150px);max-height:calc(100dvh - 120px);object-fit:contain;border-radius:10px;box-shadow:0 30px 80px -20px #000;animation:lbin .35s cubic-bezier(.2,.8,.2,1)}@keyframes lbin{from{opacity:0;transform:scale(.94)}}
 #lb button{position:absolute;background:#ffffff1a;color:#fff;font:700 16px Onest,sans-serif;border-radius:12px;padding:11px 17px}#lb button:hover{background:#ffffff33}#lbx{top:18px;right:20px}#lbp,#lbn{top:50%;transform:translateY(-50%);font-size:26px!important;padding:14px 18px!important}#lbp{left:18px}#lbn{right:18px}#lbc{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-weight:700;opacity:.7}
 @media(max-width:800px){#lb img{max-width:100vw;max-height:calc(100dvh - 150px);border-radius:0}#lbp,#lbn{top:auto;bottom:12px;transform:none}#lbx{top:12px;right:12px}}
+/* ---------- phones: bigger PC, words in a drawer you pull up ---------- */
+#mcard{display:none}
+@media(max-width:800px){
+ .ch{height:150svh;padding:0;margin:0}
+ .ch>div{visibility:hidden;height:0;overflow:hidden}
+ #mcard{display:block;position:fixed;z-index:4;left:10px;right:10px;color:var(--fg);pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s,top .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
+ #mcard.on{opacity:1;visibility:visible}
+ #mcard .in{animation:cardin .45s cubic-bezier(.2,.8,.2,1)}@keyframes cardin{from{opacity:0;transform:translateY(26px)}}
+ #mcard .role{font-size:13px;margin:0 0 8px;opacity:.8}#mcard h2{font-size:38px;line-height:.92}#mcard .lead{font-size:18px;line-height:1.3;margin:12px 0 10px}#mcard .t{font-size:15.5px;line-height:1.5}#mcard .me{gap:14px}#mcard .me img{width:96px}
+ #mcard .ct{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;display:flex;justify-content:space-between;margin-bottom:10px}
+ #mcard button.more{font:700 15px Onest,sans-serif;color:inherit;text-decoration:underline;padding:6px 0;margin-top:4px}
+ #mcard{left:0;right:0;bottom:0;top:auto;height:84svh;border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bgc) 80%,#fff);box-shadow:0 -14px 40px -20px #0007;transform:translateY(calc(84svh - 30svh));touch-action:pan-y}
+ body.dk #mcard{background:color-mix(in srgb,var(--bgc) 82%,#fff 10%)}
+ #mcard.open{transform:translateY(0)}
+ #mcard .grab{display:block;width:100%;padding:10px 0 6px;touch-action:none}#mcard .grab:before{content:'';display:block;margin:auto;width:44px;height:5px;border-radius:3px;background:currentColor;opacity:.35}
+ #mcard .body{padding:2px 20px 110px;height:calc(84svh - 21px);overflow:hidden}#mcard.open .body{overflow-y:auto;overscroll-behavior:contain}
+ #mcard .hint{display:none}
+ #hud{bottom:auto;top:58px}
+
+}
 </style></head><body>
 <canvas id="gl" role="img" aria-label="A white gaming PC. As you scroll, each part opens up and clicks into the case."></canvas>
 <nav class="top"><a href="#roll">Photos</a><button id="skim">Spec sheet</button><a href="#lobby">Say hi</a></nav>
@@ -188,7 +208,7 @@ function frame(ms){requestAnimationFrame(frame);const rd=Math.min(.5,(ms-last)/1
  sky+=ez((vh*.95-bt.t)/(vh*.8));const si=Math.min(5,Math.floor(sky));bg.copy(SKY[si]).lerp(SKY[si+1],sky-si);const css=bg.getStyle();document.body.style.background=css;document.documentElement.style.background=css;if(mob)document.documentElement.style.setProperty('--bgc',css);document.body.classList.toggle('dk',sky>4.55);night=cl(sky-5);const dusk=cl((sky-2)/4);
  /* case: sits back while a part is on show, leans in to receive it */
  if(!drag){ry+=vy;vy*=.93;ry+=-ry*.02}const d1=end?0:ez((bu-.36)/.25),d2=end?0:ez((bu-.64)/.34);
- if(mob){const h=Math.round(vh*mix(.46,1,d1));if(Math.abs(h-H)>1){cv.style.height=h+'px';H=h;R.setSize(W,H,false)}}else if(cv.style.height){cv.style.height='';size()}root.position.set(mix(0,mob?.6:1.5,act),mix(0,.55,act),mix(0,-7.5,act)+ins*2.4);root.rotation.set(mix(.1,.05,d1),mix(-.4,-.3,Math.max(act,d1))+ry+Math.sin(t*.4)*.04*(1-d1)+ins*.12,0);root.scale.setScalar(mix(.9,1.04,st));const sh=ms-ringT<220&&!still?Math.sin(ms*.09)*.035*(1-(ms-ringT)/220):0;root.position.y+=sh;root.updateMatrixWorld(true);
+ if(mob){const h=Math.round(vh*mix(window.MT||.46,1,d1));if(Math.abs(h-H)>1){cv.style.height=h+'px';H=h;R.setSize(W,H,false);cam.aspect=W/H}}else if(cv.style.height){cv.style.height='';size()}root.position.set(mix(0,mob?.6:1.5,act),mix(0,.55,act),mix(0,-7.5,act)+ins*2.4);root.rotation.set(mix(.1,.05,d1),mix(-.4,-.3,Math.max(act,d1))+ry+Math.sin(t*.4)*.04*(1-d1)+ins*.12,0);root.scale.setScalar(mix(.9,1.04,st));const sh=ms-ringT<220&&!still?Math.sin(ms*.09)*.035*(1-(ms-ringT)/220):0;root.position.y+=sh;root.updateMatrixWorld(true);
  const intro=still?1:cl((ms-t00-150)/1500);let j=0;
  for(const n in P){const p=P[n];j++;const inn=1-Math.pow(1-cl(intro*2.2-j*.09),4);
   if(p.shell){let k=st;if(n=='shroud')k=P.psu.b;if(n=='glass')k=ez((vh*.55-bt.t)/(vh*.55));cp(A,p.ex);lerpP(A,p.home,k);if(n=='shroud'){A.p.x+=1.5*(1-k)*st;A.p.y-=3*Math.sin(st*(1-k)*PI/2)*0;p.g.visible=st<.5||k>.02;if(st>=.5)A.p.x+=(1-k)*4}if(n=='glass'){p.g.visible=st<.6||k>.02;glassM.opacity=.1*(st<.6?1-st:1)}const f=1-k;A.p.y+=Math.sin(t*1.1+j)*.07*f+(1-inn)*9;p.g.position.copy(A.p);p.g.quaternion.copy(A.q)}
@@ -252,4 +272,31 @@ document.getElementById('lbx').onclick=()=>lb.close();document.getElementById('l
 lb.onclick=e=>{if(e.target==lb)lb.close()};lb.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')show(k-1);if(e.key=='ArrowRight')show(k+1)});
 let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(k+(d<0?1:-1));sx=null});
 lb.addEventListener('close',()=>F[k].focus({preventScroll:true}))}
+/* ---------- phones: words in a pull-up drawer ---------- */
+{const M='B',CHS=['cpu','ram','cool','gpu','psu'],q=s=>document.querySelector(s);
+const card=document.createElement('div');card.id='mcard';card.setAttribute('aria-live','polite');document.body.append(card);
+const top=e=>q(e).getBoundingClientRect().top+scrollY;
+let shown='',mt=.46;
+const fill=c=>{const d=q('#'+c+'>div'),k=CHS.indexOf(c);const role=d.querySelector('.role'),h=d.querySelector('h2'),lead=d.querySelector('.lead');const rest=[...d.children].filter(x=>x!=role&&x!=h&&x!=lead).map(x=>x.outerHTML).join('');
+ card.classList.remove('open');card.innerHTML=(M=='B'?'<button class="grab" aria-label="Pull up to read more"></button>':'')+`<div class="body in"><div class="ct"><span>${k+1} / 5</span><span>${M=='A'?'Swipe up for the next part':'Pull up to read'}</span></div>${role.outerHTML}${h.outerHTML}${lead.outerHTML}<div class="rest">${rest}</div>${M=='A'?'<button class="more" data-less>Show less</button>':''}</div>`+(M=='A'?`<div class="hint"><button class="more" data-more>Read more</button></div>`:'');
+ card.querySelectorAll('.lk a,.me a').forEach(a=>a.style.pointerEvents='auto')};
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-more')||b.classList.contains('grab')&&!card.classList.contains('open'))card.classList.add('open');else if(b.hasAttribute('data-less')||b.classList.contains('grab'))card.classList.remove('open')});
+/* B: drag the drawer handle */
+if(M=='B'){let y0=null,o0=false;card.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab'))return;y0=e.clientY;o0=card.classList.contains('open');card.style.transition='none'});
+ addEventListener('pointermove',e=>{if(y0==null)return;const H=card.offsetHeight,peek=innerHeight*.30,base=o0?0:H-peek;card.style.transform=`translateY(${Math.max(0,Math.min(H-peek,base+e.clientY-y0))}px)`});
+ addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;card.style.transition='';card.style.transform='';if(Math.abs(d)>30)card.classList.toggle('open',d<0);y0=null})}
+/* which part is on screen */
+(function loop(){requestAnimationFrame(loop);if(innerWidth>800){card.classList.remove('on');return}
+ const vh=innerHeight;let c='';for(const k of CHS){const t=q('#'+k).getBoundingClientRect().top/vh;if(t<.55&&t>-.95){c=k;break}}
+ if(c&&c!=shown){shown=c;fill(c)}card.classList.toggle('on',!!c);if(!c&&card.classList.contains('open'))card.classList.remove('open');
+ if(M=='B'){mt+=((c?.7:.46)-mt)*.12;window.MT=mt}})();
+/* one swipe = one part: settle on the nearest part in the direction you moved */
+let anchor=scrollY,tm,busy=0,touch=0;
+addEventListener('touchstart',()=>{touch=1;clearTimeout(tm)},{passive:true});addEventListener('touchend',()=>{touch=0;clearTimeout(tm);tm=setTimeout(settle,160)},{passive:true});
+addEventListener('scroll',()=>{if(busy||touch)return;clearTimeout(tm);tm=setTimeout(settle,160)},{passive:true});
+function settle(){if(innerWidth>800||busy||touch||card.classList.contains('open'))return;const P=[0,...CHS.map(k=>top('#'+k)),top('#boot')],y=scrollY;if(y>=P[P.length-1]-2){anchor=y;return}
+ let i=P.findIndex(p=>p>y);if(i<=0)return;const lo=P[i-1],hi=P[i],f=(y-lo)/(hi-lo),down=y>=anchor;const tg=down?(f>.1?hi:lo):(f<.9?lo:hi);anchor=tg;if(Math.abs(tg-y)<3)return;
+ busy=1;scrollTo({top:tg,behavior:'smooth'});setTimeout(()=>{busy=0;anchor=scrollY},750)}
+}
+
 </script></body></html>
