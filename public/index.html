@@ -64,7 +64,7 @@ dialog ul{list-style:none;margin:26px 0 0;padding:0}dialog li{display:grid;grid-
 #lb img{max-width:calc(100vw - 150px);max-height:calc(100dvh - 120px);object-fit:contain;border-radius:10px;box-shadow:0 30px 80px -20px #000;animation:lbin .35s cubic-bezier(.2,.8,.2,1)}@keyframes lbin{from{opacity:0;transform:scale(.94)}}
 #lb button{position:absolute;background:#ffffff1a;color:#fff;font:700 16px Onest,sans-serif;border-radius:12px;padding:11px 17px}#lb button:hover{background:#ffffff33}#lbx{top:18px;right:20px}#lbp,#lbn{top:50%;transform:translateY(-50%);font-size:26px!important;padding:14px 18px!important}#lbp{left:18px}#lbn{right:18px}#lbc{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-weight:700;opacity:.7}
 @media(max-width:800px){#lb img{max-width:100vw;max-height:calc(100dvh - 150px);border-radius:0}#lbp,#lbn{top:auto;bottom:12px;transform:none}#lbx{top:12px;right:12px}}
-/* ---------- phones: bigger PC, words in a drawer you pull up ---------- */
+/* ---------- phones: one part per screen, words in a card under the PC ---------- */
 #mcard{display:none}
 @media(max-width:800px){
  .ch{height:150svh;padding:0;margin:0}
@@ -75,14 +75,13 @@ dialog ul{list-style:none;margin:26px 0 0;padding:0}dialog li{display:grid;grid-
  #mcard .role{font-size:13px;margin:0 0 8px;opacity:.8}#mcard h2{font-size:38px;line-height:.92}#mcard .lead{font-size:18px;line-height:1.3;margin:12px 0 10px}#mcard .t{font-size:15.5px;line-height:1.5}#mcard .me{gap:14px}#mcard .me img{width:96px}
  #mcard .ct{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;display:flex;justify-content:space-between;margin-bottom:10px}
  #mcard button.more{font:700 15px Onest,sans-serif;color:inherit;text-decoration:underline;padding:6px 0;margin-top:4px}
- #mcard{left:0;right:0;bottom:0;top:auto;height:84svh;border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bgc) 80%,#fff);box-shadow:0 -14px 40px -20px #0007;transform:translateY(calc(84svh - 30svh));touch-action:pan-y}
- body.dk #mcard{background:color-mix(in srgb,var(--bgc) 82%,#fff 10%)}
- #mcard.open{transform:translateY(0)}
- #mcard .grab{display:block;width:100%;padding:10px 0 6px;touch-action:none}#mcard .grab:before{content:'';display:block;margin:auto;width:44px;height:5px;border-radius:3px;background:currentColor;opacity:.35}
- #mcard .body{padding:2px 20px 110px;height:calc(84svh - 21px);overflow:hidden}#mcard.open .body{overflow-y:auto;overscroll-behavior:contain}
- #mcard .hint{display:none}
- #hud{bottom:auto;top:58px}
 
+ #mcard{top:calc(46svh + 4px);bottom:64px;border-radius:22px;padding:18px 18px 14px;background:color-mix(in srgb,var(--bgc) 78%,#fff);box-shadow:0 18px 40px -22px #0006;overflow:hidden}
+ body.dk #mcard{background:color-mix(in srgb,var(--bgc) 80%,#fff 8%)}
+ #mcard .body{position:absolute;inset:0;padding:18px 18px 14px;overflow:hidden}
+ #mcard.open{top:72px}#mcard.open .body{overflow-y:auto;overscroll-behavior:contain}#mcard [data-less]{display:none}#mcard.open [data-less]{display:inline-block}
+ #mcard .hint{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 12px;background:linear-gradient(transparent,color-mix(in srgb,var(--bgc) 78%,#fff) 55%);display:flex;justify-content:space-between;align-items:end;font-size:13px;font-weight:700}
+ #mcard.open .hint{display:none}
 }
 </style></head><body>
 <canvas id="gl" role="img" aria-label="A white gaming PC. As you scroll, each part opens up and clicks into the case."></canvas>
@@ -272,19 +271,15 @@ document.getElementById('lbx').onclick=()=>lb.close();document.getElementById('l
 lb.onclick=e=>{if(e.target==lb)lb.close()};lb.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')show(k-1);if(e.key=='ArrowRight')show(k+1)});
 let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(k+(d<0?1:-1));sx=null});
 lb.addEventListener('close',()=>F[k].focus({preventScroll:true}))}
-/* ---------- phones: words in a pull-up drawer ---------- */
-{const M='B',CHS=['cpu','ram','cool','gpu','psu'],q=s=>document.querySelector(s);
+/* ---------- phones: one part per screen, words in a card under the PC ---------- */
+{const M='A',CHS=['cpu','ram','cool','gpu','psu'],q=s=>document.querySelector(s);
 const card=document.createElement('div');card.id='mcard';card.setAttribute('aria-live','polite');document.body.append(card);
 const top=e=>q(e).getBoundingClientRect().top+scrollY;
 let shown='',mt=.46;
 const fill=c=>{const d=q('#'+c+'>div'),k=CHS.indexOf(c);const role=d.querySelector('.role'),h=d.querySelector('h2'),lead=d.querySelector('.lead');const rest=[...d.children].filter(x=>x!=role&&x!=h&&x!=lead).map(x=>x.outerHTML).join('');
  card.classList.remove('open');card.innerHTML=(M=='B'?'<button class="grab" aria-label="Pull up to read more"></button>':'')+`<div class="body in"><div class="ct"><span>${k+1} / 5</span><span>${M=='A'?'Swipe up for the next part':'Pull up to read'}</span></div>${role.outerHTML}${h.outerHTML}${lead.outerHTML}<div class="rest">${rest}</div>${M=='A'?'<button class="more" data-less>Show less</button>':''}</div>`+(M=='A'?`<div class="hint"><button class="more" data-more>Read more</button></div>`:'');
- card.querySelectorAll('.lk a,.me a').forEach(a=>a.style.pointerEvents='auto')};
+ card.querySelectorAll('.lk a,.me a').forEach(a=>a.style.pointerEvents='auto');requestAnimationFrame(()=>{const b=card.querySelector('.body'),h=card.querySelector('.hint');if(b&&h)h.style.display=b.scrollHeight>b.clientHeight+4?'':'none'})};
 card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-more')||b.classList.contains('grab')&&!card.classList.contains('open'))card.classList.add('open');else if(b.hasAttribute('data-less')||b.classList.contains('grab'))card.classList.remove('open')});
-/* B: drag the drawer handle */
-if(M=='B'){let y0=null,o0=false;card.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab'))return;y0=e.clientY;o0=card.classList.contains('open');card.style.transition='none'});
- addEventListener('pointermove',e=>{if(y0==null)return;const H=card.offsetHeight,peek=innerHeight*.30,base=o0?0:H-peek;card.style.transform=`translateY(${Math.max(0,Math.min(H-peek,base+e.clientY-y0))}px)`});
- addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;card.style.transition='';card.style.transform='';if(Math.abs(d)>30)card.classList.toggle('open',d<0);y0=null})}
 /* which part is on screen */
 (function loop(){requestAnimationFrame(loop);if(innerWidth>800){card.classList.remove('on');return}
  const vh=innerHeight;let c='';for(const k of CHS){const t=q('#'+k).getBoundingClientRect().top/vh;if(t<.55&&t>-.95){c=k;break}}
